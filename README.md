@@ -9,7 +9,7 @@ The lawyer, matters, history and contact details are samples. Replace all of the
 - Name, history and contact details: `index.html`
 - Matters, practice areas and checklists: the two lists at the top of `js/site.js`
 - Email address: `EMAIL` in `js/site.js` and the contact section of `index.html`
-- Portrait: add `img/portrait.jpg` and swap the drawing for the `<img>` line in the comment above it
+- Portrait: `img/portrait.webp` (hero, 825 by 1100, transparent background, grayscale) and `img/passport.webp` (About, 700 by 840). The current ones show a computer-generated man, not a real person
 - Remove the sample notices (under the matters, in the contact section and in the footer) and the `noindex` line in `index.html`
 - Update the web address and preview picture (`og:` lines in `index.html`, `img/share.jpg`)
 

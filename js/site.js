@@ -31,15 +31,25 @@ const matters = [
     end: 'The arbitrator shared the blame. The contractor recovered its unpaid certificates and lost its claim for idle machinery.', act: 'Alternative Dispute Resolution Act, 2010 (Act 798)' }
 ];
 const areas = [
-  { name: 'Land and property', line: 'Buying, title searches, boundary disputes, tenancies', act: 'Land Act, 2020 (Act 1036)',
-    bring: ['Indenture, lease or land title certificate', 'Site plan, signed by the surveyor', 'Receipts for the land and for any building work', 'Any Lands Commission search result', 'Photographs of the land, with dates if you have them'] },
-  { name: 'Companies and contracts', line: 'Shareholder disputes, agreements, debt recovery', act: 'Companies Act, 2019 (Act 992)',
-    bring: ['The signed contract and any later changes to it', 'Company constitution and registration documents', 'Invoices, waybills and proof of payment', 'Letters, emails and messages about the problem', 'Minutes or notices of any meetings'] },
-  { name: 'Employment', line: 'Contracts, dismissal, redundancy, workplace policies', act: 'Labour Act, 2003 (Act 651)',
+  { name: 'Land and property', spine: 'Land and property', cloth: 'oxblood', act: 'Land Act, 2020 (Act 1036)',
+    takes: ['Title searches before you pay', 'Sale, lease and tenancy agreements', 'Boundary and trespass disputes', 'Registration at the Lands Commission'],
+    soon: 'someone has started building on the land, or you have been served with court papers.',
+    bring: ['Indenture, lease or land title certificate', 'Site plan, signed by the surveyor', 'Receipts for the land and any building work', 'Any Lands Commission search result', 'Photographs of the land, with dates'] },
+  { name: 'Companies and contracts', spine: 'Companies', cloth: 'green', act: 'Companies Act, 2019 (Act 992)',
+    takes: ['Shareholder and director disputes', 'Drafting and reviewing contracts', 'Recovering unpaid debts', 'Company registration and filings'],
+    soon: 'you have received a demand letter, or a payment or filing date is close.',
+    bring: ['The signed contract and any later changes', 'Company constitution and registration papers', 'Invoices, waybills and proof of payment', 'Letters, emails and messages about the problem', 'Minutes or notices of any meetings'] },
+  { name: 'Employment', spine: 'Employment', cloth: 'black', act: 'Labour Act, 2003 (Act 651)',
+    takes: ['Dismissal and unpaid salary', 'Redundancy, for staff or employers', 'Contracts and staff handbooks', 'Complaints to the National Labour Commission'],
+    soon: 'you have been asked to sign a settlement, or given a date to answer a query.',
     bring: ['Appointment letter or contract', 'Recent payslips', 'Queries, warnings or the termination letter', 'Staff handbook or collective agreement', 'A short list of dates: what happened, and when'] },
-  { name: 'Wills, estates and family property', line: 'Wills, letters of administration, claims between relatives', act: 'Intestate Succession Law, 1985 (PNDCL 111)',
-    bring: ['Death certificate', 'The will, if there is one', 'Marriage certificate or evidence of a customary marriage', 'Names and ages of children and dependants', 'A list of property, accounts and debts you know of'] },
-  { name: 'Mediation and arbitration', line: 'As counsel for a party, or as the neutral', act: 'Alternative Dispute Resolution Act, 2010 (Act 798)',
+  { name: 'Wills, estates and family property', spine: 'Wills and estates', cloth: 'tan', act: 'Intestate Succession Law, 1985 (PNDCL 111)',
+    takes: ['Writing and updating a will', 'Probate and letters of administration', 'Claims by spouses, children and dependants', 'Sharing property between relatives'],
+    soon: 'someone is selling or sharing out property before anyone has been appointed to manage the estate.',
+    bring: ['Death certificate', 'The will, if there is one', 'Marriage certificate, or evidence of a customary marriage', 'Names and ages of children and dependants', 'A list of property, accounts and debts'] },
+  { name: 'Mediation and arbitration', spine: 'Arbitration', cloth: 'blue', act: 'Alternative Dispute Resolution Act, 2010 (Act 798)',
+    takes: ['Acting for you in an arbitration', 'Settlement talks and mediation', 'Dispute clauses in new contracts', 'Sitting as mediator or arbitrator'],
+    soon: 'you have received a notice of dispute with a date to reply.',
     bring: ['The contract with its dispute clause', 'Any notice of dispute, sent or received', 'Payment certificates, reports and site records', 'What you would accept to settle, for my eyes only'] }
 ];
 const EMAIL = 'chambers@adomako-baiden.example';
@@ -60,7 +70,7 @@ const open = (i, user) => {
   const m = matters[i];
   tabs.forEach((t, n) => { t.setAttribute('aria-selected', n === i); t.tabIndex = n === i ? 0 : -1; });
   sheet.setAttribute('aria-labelledby', 'brief-' + i);
-  sheet.innerHTML = `<div class="back"><div class="in">${/^High/.test(m.court) ? 'In the ' : ''}${court(m)}</div><div>Between</div><div class="vs"><span>${esc(m.a)}</span><em>${esc(m.ar)}</em><span class="and">and</span><span>${esc(m.b)}</span><em>${esc(m.br)}</em></div><div class="for">${esc(m.side)}</div><div>Esi Adomako-Baiden<br>Counsel, Osu, Accra</div>${seal}</div>
+  sheet.innerHTML = `<div class="back"><div class="in">${/^High/.test(m.court) ? 'In the ' : ''}${court(m)}</div><div>Between</div><div class="vs"><span>${esc(m.a)}</span><em>${esc(m.ar)}</em><span class="and">and</span><span>${esc(m.b)}</span><em>${esc(m.br)}</em></div><div class="for">${esc(m.side)}</div><div>Kwesi Adomako-Baiden<br>Counsel, Osu, Accra</div>${seal}</div>
 <div class="tell"><h3>${esc(m.title)}</h3><h4>The problem</h4><p>${esc(m.q)}</p><h4>What I did</h4><p>${esc(m.did)}</p><h4>How it ended</h4><p>${esc(m.end)}</p><p class="act">Main law: ${esc(m.act)}</p></div>`;
   if (user) {
     sheet.classList.remove('new'); void sheet.offsetWidth; sheet.classList.add('new');
@@ -80,22 +90,46 @@ tabs.forEach((t, i) => {
 });
 open(0);
 
-/* ---------- Practice areas ---------- */
-$('.areas').innerHTML = areas.map((a, i) => `<details name="area"${i ? '' : ' open'}><summary><b>${esc(a.name)}</b><span>${esc(a.line)}</span><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 10l9 9 9-9"/></svg></summary>
-<div class="bring"><div><p class="act">Main law: ${esc(a.act)}</p><button class="btn line" type="button" data-list="${i}">Copy this list</button></div><ul>${a.bring.map((b, n) => `<li><label for="bring-${i}-${n}"><input type="checkbox" id="bring-${i}-${n}">${esc(b)}</label></li>`).join('')}</ul></div></details>`).join('');
-const books = [['Land', 0, 'oxblood'], ['Companies', 1, 'green'], ['Contracts', 1, 'tan'], ['Labour', 2, 'black'], ['Wills', 3, 'tan'], ['Estates', 3, 'oxblood'], ['Arbitration', 4, 'green']];
-$('.shelf').innerHTML = books.map(([t, i, c]) => `<button type="button" class="book-${c}" data-area="${i}"><span>${t}</span></button>`).join('');
-$('.shelf').addEventListener('click', e => {
-  const b = e.target.closest('[data-area]');
-  if (!b) return;
-  const d = document.querySelectorAll('.areas details')[+b.dataset.area];
-  d.open = true;
-  d.querySelector('summary').focus({ preventScroll: true });
-  requestAnimationFrame(() => d.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }));
-});
+/* ---------- Practice areas: a shelf of books, one open below ---------- */
 const copy = async text => { try { await navigator.clipboard.writeText(text); return true; } catch { return false; } };
-$('.areas').addEventListener('click', async e => {
-  const b = e.target.closest('[data-list]');
+const shelf = $('.shelf'), volumes = $('.volumes');
+shelf.innerHTML = areas.map((a, i) => `<button type="button" role="tab" id="book-${i}" aria-controls="volume-${i}" class="book-${a.cloth}"><span>${esc(a.spine)}</span></button>`).join('')
+  + `<svg class="brass" viewBox="0 0 150 190" aria-hidden="true"><defs><linearGradient id="br" x2="1"><stop stop-color="#7a5a22"/><stop offset=".35" stop-color="#f3dc9b"/><stop offset=".6" stop-color="#c39a4a"/><stop offset="1" stop-color="#6b4c1a"/></linearGradient></defs>
+<g fill="none" stroke="#8d6a2c" stroke-width="1.3"><path d="M20 44L4 104M20 44l17 60M130 34l-17 60M130 34l16 60"/></g><path d="M18 40Q75 18 132 30l0 7Q75 27 19 47z" fill="url(#br)"/><circle cx="75" cy="15" r="7" fill="url(#br)"/><path d="M71 22h8l3 126H68z" fill="url(#br)"/><path d="M1 103h40q-2 15-20 15T1 103zM109 93h40q-2 15-20 15t-20-15z" fill="url(#br)"/><path d="M1 103h40M109 93h40" stroke="#fff3cf" stroke-width="1.5"/><path d="M60 148h30l6 14H54zM42 162h66q6 0 6 6v8H36v-8q0-6 6-6zM28 176h94v14H28z" fill="url(#br)"/><path d="M28 177h94" stroke="#fff3cf" stroke-opacity=".7"/></svg>`;
+volumes.innerHTML = areas.map((a, i) => `<div class="volume book-${a.cloth}" role="tabpanel" id="volume-${i}" aria-labelledby="book-${i}"><span class="mark" aria-hidden="true"></span>
+<div class="leaf"><h3>${esc(a.name)}</h3><ul class="takes">${a.takes.map(t => `<li>${esc(t)}</li>`).join('')}</ul><p class="soon"><b>Come straight away if</b> ${esc(a.soon)}</p><p class="act">Main law: ${esc(a.act)}</p></div>
+<div class="leaf"><h3>Bring to the first meeting</h3><ul class="bring">${a.bring.map((b, n) => `<li><label for="bring-${i}-${n}"><input type="checkbox" id="bring-${i}-${n}">${esc(b)}</label></li>`).join('')}</ul><p class="tally" role="status"></p><div class="go"><button class="btn" type="button" data-write="${i}">Write to me about this</button><button class="btn line" type="button" data-list="${i}">Copy this list</button></div></div></div>`).join('');
+const spines = [...shelf.querySelectorAll('button')], opened = [...volumes.children];
+const take = i => {
+  spines.forEach((b, n) => { b.setAttribute('aria-selected', n === i); b.tabIndex = n === i ? 0 : -1; });
+  opened.forEach((v, n) => { v.hidden = n !== i; });
+};
+spines.forEach((b, i) => {
+  b.addEventListener('click', () => take(i));
+  b.addEventListener('keydown', e => {
+    const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: spines.length - 1 }[e.key];
+    if (n === undefined) return;
+    e.preventDefault();
+    const k = (n + spines.length) % spines.length;
+    take(k); spines[k].focus({ preventScroll: true });
+  });
+});
+take(0);
+/* the bookmark gets longer with every paper that is ready */
+const tally = v => {
+  const all = v.querySelectorAll('input'), n = [...all].filter(x => x.checked).length;
+  v.style.setProperty('--done', n / all.length);
+  v.querySelector('.tally').textContent = n === 0 ? 'Tick what you already have.' : n === all.length ? 'You have everything on this list.' : `${n} of ${all.length} ready.`;
+};
+opened.forEach(tally);
+volumes.addEventListener('change', e => tally(e.target.closest('.volume')));
+volumes.addEventListener('click', async e => {
+  const w = e.target.closest('[data-write]'), b = e.target.closest('[data-list]');
+  if (w) {
+    $('#kind').selectedIndex = +w.dataset.write;
+    $('#contact').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+    $('#who').focus({ preventScroll: true });
+  }
   if (!b) return;
   const i = +b.dataset.list, a = areas[i];
   const ok = await copy(`${a.name}: what to bring\n` + a.bring.map((x, n) => `[${document.getElementById(`bring-${i}-${n}`).checked ? 'x' : ' '}] ${x}`).join('\n'));
