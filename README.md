@@ -28,3 +28,11 @@ The tape, knot, seal and bows are drawn in `js/site.js`. The background drawings
 - Scripts, styles and fonts load only from the site itself (Content Security Policy).
 - `_headers` works on Netlify and Cloudflare Pages. On another host, set the same headers there. GitHub Pages cannot set them.
 - The contact form does not send or store anything. It opens the visitor's own email app. A form that posts to a server would need validation, rate limits and spam protection.
+
+## Search engines
+
+The page asks search engines to stay away (`noindex`), because the lawyer is a sample. A real site should remove that line and add a `sitemap.xml` and structured data of the type `Attorney`, filled in with the facts on the page.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) for how to work on it and [SECURITY.md](SECURITY.md) for what protects it and how to report a fault.
